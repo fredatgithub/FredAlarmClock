@@ -25,8 +25,8 @@ public partial class AlarmEditorPage : ContentPage
     {
       var button = new Button
       {
-        Text = Alarm.ShortDayName(day)[..1],
-        WidthRequest = 39,
+        Text = LocalizationManager.Instance.GetShortDayName(day).ToUpper(LocalizationManager.Instance.Culture),
+        WidthRequest = 42,
         HeightRequest = 42,
         Padding = 0,
         CornerRadius = 14,
@@ -55,7 +55,9 @@ public partial class AlarmEditorPage : ContentPage
     var alarm = new Alarm
     {
       Time = AlarmTimePicker.Time,
-      Label = string.IsNullOrWhiteSpace(AlarmLabelEntry.Text) ? "Réveil" : AlarmLabelEntry.Text.Trim(),
+      Label = string.IsNullOrWhiteSpace(AlarmLabelEntry.Text)
+        ? LocalizationManager.Instance["DefaultAlarmLabel"]
+        : AlarmLabelEntry.Text.Trim(),
       RepeatDays = _selectedDays.ToList()
     };
 

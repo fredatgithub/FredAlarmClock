@@ -20,20 +20,20 @@ public sealed class AndroidAlarmScheduler : IAlarmScheduler
     {
       var permission = await Permissions.RequestAsync<Permissions.PostNotifications>();
       if (permission != PermissionStatus.Granted)
-        throw new InvalidOperationException("Autorisez les notifications pour pouvoir arrêter facilement une alarme en cours.");
+        throw new InvalidOperationException(LocalizationManager.Instance["AndroidNotificationsPermissionRequired"]);
     }
 
     if (OperatingSystem.IsAndroidVersionAtLeast(31))
     {
       var alarmManager = (AlarmManager?)_context.GetSystemService(Context.AlarmService)
-        ?? throw new InvalidOperationException("Le service d’alarmes Android est indisponible.");
+        ?? throw new InvalidOperationException(LocalizationManager.Instance["AndroidAlarmServiceUnavailable"]);
       if (!alarmManager.CanScheduleExactAlarms())
       {
         var settingsIntent = new Intent(Settings.ActionRequestScheduleExactAlarm);
         settingsIntent.SetData(Android.Net.Uri.Parse($"package:{_context.PackageName}"));
         settingsIntent.AddFlags(ActivityFlags.NewTask);
         _context.StartActivity(settingsIntent);
-        throw new InvalidOperationException("Autorisez les alarmes exactes dans les réglages Android, puis réactivez cette alarme.");
+        throw new InvalidOperationException(LocalizationManager.Instance["AndroidExactAlarmPermissionRequired"]);
       }
     }
 
@@ -44,7 +44,7 @@ public sealed class AndroidAlarmScheduler : IAlarmScheduler
   {
     var pendingIntent = CreatePendingIntent(_context, alarmId, null);
     var alarmManager = (AlarmManager?)_context.GetSystemService(Context.AlarmService)
-      ?? throw new InvalidOperationException("Le service d’alarmes Android est indisponible.");
+      ?? throw new InvalidOperationException(LocalizationManager.Instance["AndroidAlarmServiceUnavailable"]);
     alarmManager.Cancel(pendingIntent);
     pendingIntent.Cancel();
     return Task.CompletedTask;
@@ -53,10 +53,10 @@ public sealed class AndroidAlarmScheduler : IAlarmScheduler
   internal static void Schedule(Context context, Alarm alarm)
   {
     var alarmManager = (AlarmManager?)context.GetSystemService(Context.AlarmService)
-      ?? throw new InvalidOperationException("Le service d’alarmes Android est indisponible.");
+      ?? throw new InvalidOperationException(LocalizationManager.Instance["AndroidAlarmServiceUnavailable"]);
 
     if (OperatingSystem.IsAndroidVersionAtLeast(31) && !alarmManager.CanScheduleExactAlarms())
-      throw new InvalidOperationException("Autorisez les alarmes exactes dans les réglages Android pour programmer un réveil fiable.");
+      throw new InvalidOperationException(LocalizationManager.Instance["AndroidExactAlarmPermissionRequired"]);
 
     var triggerAt = alarm.GetNextOccurrence(DateTimeOffset.Now).ToUnixTimeMilliseconds();
     var pendingIntent = CreatePendingIntent(context, alarm.Id, alarm);
@@ -82,6 +82,6 @@ public sealed class AndroidAlarmScheduler : IAlarmScheduler
       requestCode,
       intent,
       flags)
-      ?? throw new InvalidOperationException("Impossible de créer le déclencheur d’alarme Android.");
+      ?? throw new InvalidOperationException(LocalizationManager.Instance["AndroidPendingIntentUnavailable"]);
   }
 }

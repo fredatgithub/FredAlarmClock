@@ -1,6 +1,8 @@
+using System.ComponentModel;
+
 namespace AlarmClock;
 
-public sealed class Alarm
+public sealed class Alarm : INotifyPropertyChanged
 {
   public Guid Id { get; set; } = Guid.NewGuid();
   public TimeSpan Time { get; set; } = new(7, 0, 0);
@@ -9,8 +11,13 @@ public sealed class Alarm
   public List<DayOfWeek> RepeatDays { get; set; } = [];
 
   public string Summary => RepeatDays.Count == 0
-    ? "Une seule fois"
+    ? LocalizationManager.Instance["OneTime"]
     : string.Join(" · ", RepeatDays.OrderBy(day => ((int)day + 6) % 7).Select(ShortDayName));
+
+  public event PropertyChangedEventHandler? PropertyChanged;
+
+  public void RefreshLocalizedText() =>
+    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Summary)));
 
   public DateTimeOffset GetNextOccurrence(DateTimeOffset now)
   {
@@ -27,18 +34,8 @@ public sealed class Alarm
         return candidate;
     }
 
-    throw new InvalidOperationException("Impossible de calculer la prochaine occurrence de l’alarme.");
+    throw new InvalidOperationException(LocalizationManager.Instance["NextOccurrenceError"]);
   }
 
-  public static string ShortDayName(DayOfWeek day) => day switch
-  {
-    DayOfWeek.Monday => "Lun",
-    DayOfWeek.Tuesday => "Mar",
-    DayOfWeek.Wednesday => "Mer",
-    DayOfWeek.Thursday => "Jeu",
-    DayOfWeek.Friday => "Ven",
-    DayOfWeek.Saturday => "Sam",
-    DayOfWeek.Sunday => "Dim",
-    _ => throw new ArgumentOutOfRangeException(nameof(day))
-  };
+  public static string ShortDayName(DayOfWeek day) => LocalizationManager.Instance.GetShortDayName(day);
 }

@@ -1,6 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
-
 namespace AlarmClock;
 
 public partial class MainPage : ContentPage
@@ -16,7 +14,8 @@ public partial class MainPage : ContentPage
     _store = store;
     _scheduler = scheduler;
     AlarmsList.ItemsSource = _alarms;
-    TodayLabel.Text = DateTime.Now.ToString("dddd d MMMM", CultureInfo.GetCultureInfo("fr-FR"));
+    LocalizationManager.Instance.LanguageChanged += OnLanguageChanged;
+    UpdateLocalizedDate();
   }
 
   protected override async void OnAppearing()
@@ -40,11 +39,25 @@ public partial class MainPage : ContentPage
     timer.Interval = TimeSpan.FromMinutes(1);
     timer.Tick += (_, _) =>
     {
-      TodayLabel.Text = DateTime.Now.ToString("dddd d MMMM", CultureInfo.GetCultureInfo("fr-FR"));
+      UpdateLocalizedDate();
       UpdateNextAlarm();
     };
     return timer;
   }
+
+  private void OnLanguageChanged(object? sender, EventArgs e)
+  {
+    foreach (var alarm in _alarms)
+      alarm.RefreshLocalizedText();
+    UpdateLocalizedDate();
+    UpdateNextAlarm();
+  }
+
+  private void UpdateLocalizedDate() =>
+    TodayLabel.Text = DateTime.Now.ToString("dddd d MMMM", LocalizationManager.Instance.Culture);
+
+  private async void OnSettingsClicked(object? sender, EventArgs e) =>
+    await Navigation.PushModalAsync(new SettingsPage());
 
   private async Task LoadAlarmsAsync()
   {
@@ -63,7 +76,7 @@ public partial class MainPage : ContentPage
     catch (Exception ex)
     {
       UpdateNextAlarm();
-      await DisplayAlert("Chargement impossible", ex.Message, "OK");
+      await DisplayAlert(LocalizationManager.Instance["LoadFailed"], ex.Message, LocalizationManager.Instance["Okay"]);
     }
   }
 
@@ -87,7 +100,7 @@ public partial class MainPage : ContentPage
       {
         alarm.IsEnabled = false;
         PersistAlarms();
-        await DisplayAlert("Alarme non programmée", ex.Message, "OK");
+        await DisplayAlert(LocalizationManager.Instance["ScheduleFailed"], ex.Message, LocalizationManager.Instance["Okay"]);
       }
     }
 
@@ -116,7 +129,7 @@ public partial class MainPage : ContentPage
       toggle.IsToggled = false;
       PersistAlarms();
       UpdateNextAlarm();
-      await DisplayAlert("Modification impossible", ex.Message, "OK");
+      await DisplayAlert(LocalizationManager.Instance["ChangeFailed"], ex.Message, LocalizationManager.Instance["Okay"]);
     }
   }
 
@@ -134,7 +147,7 @@ public partial class MainPage : ContentPage
     }
     catch (Exception ex)
     {
-      await DisplayAlert("Suppression impossible", ex.Message, "OK");
+      await DisplayAlert(LocalizationManager.Instance["DeleteFailed"], ex.Message, LocalizationManager.Instance["Okay"]);
     }
   }
 
@@ -151,17 +164,24 @@ public partial class MainPage : ContentPage
     if (next.Alarm is null)
     {
       NextAlarmTimeLabel.Text = "--:--";
-      NextAlarmDayLabel.Text = "Aucune alarme";
-      CountdownLabel.Text = "Ajoutez votre premier réveil";
+      NextAlarmDayLabel.Text = LocalizationManager.Instance["NoAlarm"];
+      CountdownLabel.Text = LocalizationManager.Instance["AddFirstAlarm"];
       return;
     }
 
     NextAlarmTimeLabel.Text = next.At.ToLocalTime().ToString("HH:mm");
-    NextAlarmDayLabel.Text = next.At.ToLocalTime().ToString("dddd d MMMM", CultureInfo.GetCultureInfo("fr-FR"));
+    NextAlarmDayLabel.Text = next.At.ToLocalTime().ToString("dddd d MMMM", LocalizationManager.Instance.Culture);
     var remaining = next.At - DateTimeOffset.Now;
     CountdownLabel.Text = remaining.TotalHours >= 1
-      ? $"Dans {(int)remaining.TotalHours} h {remaining.Minutes:D2}"
-      : $"Dans {Math.Max(1, (int)remaining.TotalMinutes)} min";
+      ? string.Format(
+        LocalizationManager.Instance.Culture,
+        LocalizationManager.Instance["HoursCountdown"],
+        (int)remaining.TotalHours,
+        remaining.Minutes)
+      : string.Format(
+        LocalizationManager.Instance.Culture,
+        LocalizationManager.Instance["MinutesCountdown"],
+        Math.Max(1, (int)remaining.TotalMinutes));
   }
 
   private async Task StartRequestedAlarmAsync()
@@ -170,7 +190,10 @@ public partial class MainPage : ContentPage
     if (WindowsAlarmLaunch.TryGetAlarmId(out var alarmId))
     {
       WindowsAlarmSound.Start();
-      await DisplayAlert("Réveil", "Votre alarme sonne.", "Arrêter");
+      await DisplayAlert(
+        LocalizationManager.Instance["RingingTitle"],
+        LocalizationManager.Instance["RingingMessage"],
+        LocalizationManager.Instance["Stop"]);
       WindowsAlarmSound.Stop();
       var alarm = _alarms.FirstOrDefault(item => item.Id == alarmId);
       if (alarm is not null && alarm.RepeatDays.Count == 0)

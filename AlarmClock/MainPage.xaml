@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:AlarmClock"
+             xmlns:localization="clr-namespace:AlarmClock"
              x:Class="AlarmClock.MainPage"
              Shell.NavBarIsVisible="False"
              BackgroundColor="#0B1020">
@@ -10,20 +11,30 @@
           RowSpacing="20"
           MaximumWidthRequest="680"
           HorizontalOptions="Center">
-        <VerticalStackLayout Grid.Row="0" Spacing="5">
-            <Label Text="RÉVEIL"
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+            <Label Text="{localization:LocalizedText AppTitle}"
                    FontSize="13"
                    CharacterSpacing="3"
                    TextColor="#9AA6C4"
                    FontAttributes="Bold" />
-            <Label Text="Bonjour"
+            <Button Grid.Column="1"
+                    Text="{localization:LocalizedText Settings}"
+                    Clicked="OnSettingsClicked"
+                    BackgroundColor="#202A42"
+                    TextColor="#F4F6FC"
+                    FontSize="12"
+                    CornerRadius="14"
+                    Padding="12,7" />
+            <Label Grid.Row="1"
+                   Text="{localization:LocalizedText Greeting}"
                    FontSize="30"
                    FontAttributes="Bold"
                    TextColor="#F4F6FC" />
             <Label x:Name="TodayLabel"
+                   Grid.Row="2"
                    FontSize="14"
                    TextColor="#9AA6C4" />
-        </VerticalStackLayout>
+        </Grid>
 
         <Border Grid.Row="1"
                 Padding="20"
@@ -32,7 +43,7 @@
                 StrokeThickness="1"
                 StrokeShape="RoundRectangle 22">
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                <Label Text="PROCHAIN RÉVEIL"
+                <Label Text="{localization:LocalizedText UpcomingAlarm}"
                        FontSize="12"
                        CharacterSpacing="2"
                        TextColor="#9AA6C4"
@@ -50,12 +61,12 @@
                                      HorizontalOptions="End"
                                      Spacing="4">
                     <Label x:Name="NextAlarmDayLabel"
-                           Text="Aucune alarme"
+                           Text="{localization:LocalizedText NoAlarm}"
                            FontSize="14"
                            TextColor="#E0B96B"
                            HorizontalTextAlignment="End" />
                     <Label x:Name="CountdownLabel"
-                           Text="Ajoutez votre premier réveil"
+                           Text="{localization:LocalizedText AddFirstAlarm}"
                            FontSize="12"
                            TextColor="#9AA6C4"
                            HorizontalTextAlignment="End" />
@@ -64,13 +75,13 @@
         </Border>
 
         <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
-            <Label Text="Mes alarmes"
+            <Label Text="{localization:LocalizedText MyAlarms}"
                    FontSize="21"
                    FontAttributes="Bold"
                    TextColor="#F4F6FC"
                    VerticalOptions="Center" />
             <Button Grid.Column="1"
-                    Text="+ Ajouter"
+                    Text="{localization:LocalizedText AddAlarm}"
                     Clicked="OnAddAlarmClicked"
                     BackgroundColor="#E0B96B"
                     TextColor="#151D33"
@@ -86,12 +97,12 @@
                 <VerticalStackLayout Padding="10,26"
                                      Spacing="8"
                                      HorizontalOptions="Center">
-                    <Label Text="Pas encore de réveil"
+                    <Label Text="{localization:LocalizedText EmptyTitle}"
                            FontSize="17"
                            FontAttributes="Bold"
                            TextColor="#F4F6FC"
                            HorizontalTextAlignment="Center" />
-                    <Label Text="Appuyez sur « Ajouter » pour créer votre première alarme."
+                    <Label Text="{localization:LocalizedText EmptyDescription}"
                            FontSize="13"
                            TextColor="#9AA6C4"
                            HorizontalTextAlignment="Center" />
@@ -134,7 +145,7 @@
                                     VerticalOptions="Center" />
                             <Button Grid.Row="2"
                                     Grid.ColumnSpan="3"
-                                    Text="Supprimer"
+                                    Text="{localization:LocalizedText DeleteAlarm}"
                                     Clicked="OnDeleteAlarmClicked"
                                     BackgroundColor="Transparent"
                                     TextColor="#E58A8A"

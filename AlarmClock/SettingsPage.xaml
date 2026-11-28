@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:localization="clr-namespace:AlarmClock"
+             x:Class="AlarmClock.SettingsPage"
+             Title="{localization:LocalizedText Settings}"
+             BackgroundColor="#0B1020">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,30"
+                             Spacing="22"
+                             MaximumWidthRequest="520"
+                             HorizontalOptions="Center">
+            <Label Text="{localization:LocalizedText Settings}"
+                   FontSize="26"
+                   FontAttributes="Bold"
+                   TextColor="#F4F6FC" />
+            <Label Text="{localization:LocalizedText LanguageSettings}"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="#F4F6FC" />
+            <VerticalStackLayout Spacing="9">
+                <Label Text="{localization:LocalizedText SelectLanguage}"
+                       FontSize="14"
+                       TextColor="#9AA6C4" />
+                <Picker x:Name="LanguagePicker"
+                        TextColor="#F4F6FC"
+                        TitleColor="#9AA6C4"
+                        BackgroundColor="#151D33" />
+                <Label Text="{localization:LocalizedText FrenchDefault}"
+                       FontSize="12"
+                       TextColor="#76819C" />
+            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,10,0,0">
+                <Button Text="{localization:LocalizedText Cancel}"
+                        Clicked="OnCancelClicked"
+                        BackgroundColor="#202A42"
+                        TextColor="#F4F6FC"
+                        CornerRadius="16"
+                        Padding="16,13" />
+                <Button Grid.Column="1"
+                        Text="{localization:LocalizedText Save}"
+                        Clicked="OnSaveClicked"
+                        BackgroundColor="#E0B96B"
+                        TextColor="#151D33"
+                        FontAttributes="Bold"
+                        CornerRadius="16"
+                        Padding="16,13" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

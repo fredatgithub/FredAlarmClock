@@ -14,7 +14,7 @@ internal static class WindowsAlarmSound
   public static void Start()
   {
     if (!PlaySound("SystemExclamation", IntPtr.Zero, SoundAlias | SoundAsync | SoundLoop))
-      throw new InvalidOperationException("Windows n’a pas pu démarrer la sonnerie.");
+      throw new InvalidOperationException(LocalizationManager.Instance["WindowsSoundFailed"]);
   }
 
   public static void Stop() => PlaySound(null, IntPtr.Zero, 0);

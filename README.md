@@ -6,6 +6,7 @@ Application .NET MAUI de réveil pour Android et Windows.
 
 - Création d’alarmes ponctuelles ou répétées certains jours de la semaine.
 - Activation, désactivation et suppression d’une alarme.
+- Choix de la langue de l’application : français (par défaut), anglais, espagnol ou allemand.
 - Sauvegarde locale des réglages.
 - Déclenchement en arrière-plan avec reprise des alarmes après redémarrage Android.
 - Sous Windows, une tâche planifiée relance l’application à l’heure prévue et joue une sonnerie système.
@@ -28,6 +29,7 @@ Réveil is a .NET MAUI alarm clock app for Android and Windows.
 
 - Create one-time alarms or alarms that repeat on selected days.
 - Enable, disable, and delete alarms.
+- Choose the app language: French (default), English, Spanish, or German.
 - Save alarm settings locally.
 - Ring in the background and restore alarms after an Android device restart.
 - On Windows, a scheduled task relaunches the app at the alarm time and plays a system sound.

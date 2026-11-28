@@ -3,11 +3,12 @@
     x:Class="AlarmClock.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Réveil">
+    xmlns:localization="clr-namespace:AlarmClock"
+    Title="{localization:LocalizedText AppTitle}">
 
     <ShellContent
         x:Name="MainShellContent"
-        Title="Réveil"
+        Title="{localization:LocalizedText AppTitle}"
         Route="MainPage" />
 
 </Shell>

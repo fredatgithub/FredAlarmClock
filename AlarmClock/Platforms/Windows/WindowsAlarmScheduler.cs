@@ -19,13 +19,16 @@ public sealed class WindowsAlarmScheduler : IAlarmScheduler
     try
     {
       var schedulerType = Type.GetTypeFromProgID("Schedule.Service", throwOnError: true)
-        ?? throw new InvalidOperationException("Le Planificateur de tâches Windows est indisponible.");
+        ?? throw new InvalidOperationException(LocalizationManager.Instance["WindowsTaskSchedulerUnavailable"]);
       service = Activator.CreateInstance(schedulerType)
-        ?? throw new InvalidOperationException("Impossible de démarrer le Planificateur de tâches Windows.");
+        ?? throw new InvalidOperationException(LocalizationManager.Instance["WindowsTaskSchedulerStartFailed"]);
       service.Connect();
       dynamic folder = service.GetFolder("\\");
       dynamic definition = service.NewTask(0);
-      definition.RegistrationInfo.Description = $"Réveil : {alarm.Label}";
+      definition.RegistrationInfo.Description = string.Format(
+        LocalizationManager.Instance.Culture,
+        LocalizationManager.Instance["WindowsTaskDescription"],
+        alarm.Label);
       definition.Settings.Enabled = true;
       definition.Settings.StartWhenAvailable = true;
       definition.Settings.WakeToRun = true;
@@ -46,7 +49,7 @@ public sealed class WindowsAlarmScheduler : IAlarmScheduler
 
       dynamic action = definition.Actions.Create(TaskActionExecute);
       action.Path = Environment.ProcessPath
-        ?? throw new InvalidOperationException("Impossible de déterminer le chemin de l’application.");
+        ?? throw new InvalidOperationException(LocalizationManager.Instance["WindowsExecutableUnavailable"]);
       action.Arguments = $"--alarm \"{alarm.Id}\"";
       action.WorkingDirectory = AppContext.BaseDirectory;
       folder.RegisterTaskDefinition(
@@ -60,11 +63,15 @@ public sealed class WindowsAlarmScheduler : IAlarmScheduler
     }
     catch (COMException ex)
     {
-      throw new InvalidOperationException($"Windows n’a pas pu programmer cette alarme : {ex.Message}", ex);
+      throw new InvalidOperationException(
+        string.Format(LocalizationManager.Instance.Culture, LocalizationManager.Instance["WindowsScheduleFailed"], ex.Message),
+        ex);
     }
     catch (SecurityException ex)
     {
-      throw new InvalidOperationException($"Windows a refusé la programmation de cette alarme : {ex.Message}", ex);
+      throw new InvalidOperationException(
+        string.Format(LocalizationManager.Instance.Culture, LocalizationManager.Instance["WindowsScheduleDenied"], ex.Message),
+        ex);
     }
     finally
     {
@@ -81,9 +88,9 @@ public sealed class WindowsAlarmScheduler : IAlarmScheduler
     try
     {
       var schedulerType = Type.GetTypeFromProgID("Schedule.Service", throwOnError: true)
-        ?? throw new InvalidOperationException("Le Planificateur de tâches Windows est indisponible.");
+        ?? throw new InvalidOperationException(LocalizationManager.Instance["WindowsTaskSchedulerUnavailable"]);
       service = Activator.CreateInstance(schedulerType)
-        ?? throw new InvalidOperationException("Impossible de démarrer le Planificateur de tâches Windows.");
+        ?? throw new InvalidOperationException(LocalizationManager.Instance["WindowsTaskSchedulerStartFailed"]);
       service.Connect();
       dynamic folder = service.GetFolder("\\");
       folder.DeleteTask(GetTaskName(alarmId), 0);
@@ -94,7 +101,9 @@ public sealed class WindowsAlarmScheduler : IAlarmScheduler
     }
     catch (COMException ex)
     {
-      throw new InvalidOperationException($"Windows n’a pas pu supprimer cette alarme : {ex.Message}", ex);
+      throw new InvalidOperationException(
+        string.Format(LocalizationManager.Instance.Culture, LocalizationManager.Instance["WindowsDeleteFailed"], ex.Message),
+        ex);
     }
     finally
     {

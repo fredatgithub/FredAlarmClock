@@ -27,7 +27,7 @@ public sealed class AlarmRingService : Service
     }
 
     EnsureNotificationChannel();
-    var label = intent?.GetStringExtra(LabelExtra) ?? "Réveil";
+    var label = intent?.GetStringExtra(LabelExtra) ?? LocalizationManager.Instance["DefaultAlarmLabel"];
     var notification = BuildNotification(label);
     if (OperatingSystem.IsAndroidVersionAtLeast(29))
       StartForeground(NotificationId, notification, Android.Content.PM.ForegroundService.TypeMediaPlayback);
@@ -59,18 +59,18 @@ public sealed class AlarmRingService : Service
       stopIntent,
       PendingIntentFlags.UpdateCurrent |
       (OperatingSystem.IsAndroidVersionAtLeast(23) ? PendingIntentFlags.Immutable : 0))
-      ?? throw new InvalidOperationException("Impossible de préparer le bouton d’arrêt de l’alarme.");
+      ?? throw new InvalidOperationException(LocalizationManager.Instance["AlarmActionUnavailable"]);
 
     var builder = new NotificationCompat.Builder(this, ChannelId);
     builder.SetSmallIcon(ApplicationInfo!.Icon);
-    builder.SetContentTitle("Votre réveil sonne");
+    builder.SetContentTitle(LocalizationManager.Instance["RingingTitle"]);
     builder.SetContentText(label);
     builder.SetCategory(NotificationCompat.CategoryAlarm);
     builder.SetPriority(NotificationCompat.PriorityMax);
     builder.SetOngoing(true);
     builder.AddAction(0, "Arrêter", stopPendingIntent);
     return builder.Build()
-      ?? throw new InvalidOperationException("Impossible de créer la notification de l’alarme.");
+      ?? throw new InvalidOperationException(LocalizationManager.Instance["AlarmNotificationUnavailable"]);
   }
 
   private void EnsureNotificationChannel()
@@ -79,13 +79,13 @@ public sealed class AlarmRingService : Service
       return;
 
     var manager = (NotificationManager?)GetSystemService(NotificationService)
-      ?? throw new InvalidOperationException("Le service de notifications Android est indisponible.");
+      ??       throw new InvalidOperationException(LocalizationManager.Instance["AndroidNotificationServiceUnavailable"]);
     manager.CreateNotificationChannel(new NotificationChannel(
       ChannelId,
-      "Alarmes en cours",
+      LocalizationManager.Instance["AlarmNotificationChannel"],
       NotificationImportance.High)
     {
-      Description = "Notification affichée pendant la sonnerie d’une alarme."
+      Description = LocalizationManager.Instance["AlarmNotificationDescription"]
     });
   }
 
@@ -116,7 +116,7 @@ public sealed class AlarmRingService : Service
 
     var alarmUri = RingtoneManager.GetDefaultUri(RingtoneType.Alarm)
       ?? RingtoneManager.GetDefaultUri(RingtoneType.Notification)
-      ?? throw new InvalidOperationException("Aucune sonnerie n’est disponible sur cet appareil.");
+      ?? throw new InvalidOperationException(LocalizationManager.Instance["NoAlarmToneAvailable"]);
     var player = new MediaPlayer();
     try
     {
@@ -124,7 +124,7 @@ public sealed class AlarmRingService : Service
       attributesBuilder.SetUsage(AudioUsageKind.Alarm);
       attributesBuilder.SetContentType(AudioContentType.Sonification);
       var audioAttributes = attributesBuilder.Build()
-        ?? throw new InvalidOperationException("Impossible de configurer la sonnerie de l’alarme.");
+        ?? throw new InvalidOperationException(LocalizationManager.Instance["AudioConfigurationFailed"]);
       player.SetAudioAttributes(audioAttributes);
       player.SetDataSource(this, alarmUri);
       player.Looping = true;

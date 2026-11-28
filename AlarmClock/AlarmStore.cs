@@ -13,7 +13,7 @@ public sealed class AlarmStore
     return string.IsNullOrWhiteSpace(json)
       ? []
       : JsonSerializer.Deserialize<List<Alarm>>(json, JsonOptions)
-        ?? throw new InvalidDataException("Les alarmes enregistrées sont illisibles.");
+        ?? throw new InvalidDataException(LocalizationManager.Instance["StoredAlarmsCorrupt"]);
   }
 
   public void Save(IEnumerable<Alarm> alarms)
