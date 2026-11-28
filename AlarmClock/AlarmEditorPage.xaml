@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AlarmClock.AlarmEditorPage"
+             Title="Nouvelle alarme"
+             BackgroundColor="#0B1020">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,30" Spacing="22"
+                             MaximumWidthRequest="520"
+                             HorizontalOptions="Center">
+            <Label Text="Créer une alarme"
+                   FontSize="26"
+                   FontAttributes="Bold"
+                   TextColor="#F4F6FC" />
+            <TimePicker x:Name="AlarmTimePicker"
+                        Format="HH:mm"
+                        Time="07:00:00"
+                        TextColor="#E0B96B"
+                        FontSize="48"
+                        HorizontalOptions="Start" />
+            <VerticalStackLayout Spacing="9">
+                <Label Text="Nom"
+                       FontSize="14"
+                       TextColor="#9AA6C4" />
+                <Entry x:Name="AlarmLabelEntry"
+                       Placeholder="Ex. Travail"
+                       MaxLength="40"
+                       TextColor="#F4F6FC"
+                       PlaceholderColor="#76819C"
+                       BackgroundColor="#151D33" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="9">
+                <Label Text="Répéter"
+                       FontSize="14"
+                       TextColor="#9AA6C4" />
+                <HorizontalStackLayout x:Name="DaysLayout" Spacing="5" />
+                <Label Text="Aucun jour sélectionné = alarme ponctuelle"
+                       FontSize="12"
+                       TextColor="#76819C" />
+            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,10,0,0">
+                <Button Text="Annuler"
+                        Clicked="OnCancelClicked"
+                        BackgroundColor="#202A42"
+                        TextColor="#F4F6FC"
+                        CornerRadius="16"
+                        Padding="16,13" />
+                <Button Grid.Column="1"
+                        Text="Enregistrer"
+                        Clicked="OnSaveClicked"
+                        BackgroundColor="#E0B96B"
+                        TextColor="#151D33"
+                        FontAttributes="Bold"
+                        CornerRadius="16"
+                        Padding="16,13" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
