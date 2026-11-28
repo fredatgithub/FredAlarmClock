@@ -19,3 +19,25 @@ Application .NET MAUI de réveil pour Android et Windows.
 ## Lancer le projet
 
 Ouvrir `AlarmClock.sln` dans Visual Studio avec les charges de travail .NET MAUI et Android installées. L’application cible `net9.0-android` et `net9.0-windows10.0.19041.0`.
+
+## English
+
+Réveil is a .NET MAUI alarm clock app for Android and Windows.
+
+### Current features
+
+- Create one-time alarms or alarms that repeat on selected days.
+- Enable, disable, and delete alarms.
+- Save alarm settings locally.
+- Ring in the background and restore alarms after an Android device restart.
+- On Windows, a scheduled task relaunches the app at the alarm time and plays a system sound.
+
+### Important limitations
+
+- Android must be powered on. Exact-alarm permission may be required, and some manufacturers’ battery-saving settings may delay alarms.
+- On Windows, the PC must be on or asleep with wake timers enabled. An app cannot ring while the PC is shut down, and the Windows user must be signed in.
+- The current Windows alarm loops the system “Exclamation” sound. Custom music, snooze, and alarm-dismissal challenges are not implemented yet.
+
+### Run the project
+
+Open `AlarmClock.sln` in Visual Studio with the .NET MAUI and Android workloads installed. The app targets `net9.0-android` and `net9.0-windows10.0.19041.0`.
