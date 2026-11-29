@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Text.Json.Serialization;
+using Microsoft.Maui.Storage;
 
 namespace AlarmClock;
 
@@ -9,7 +11,10 @@ public sealed class Alarm : INotifyPropertyChanged
   public string Label { get; set; } = "Réveil";
   public bool IsEnabled { get; set; } = true;
   public List<DayOfWeek> RepeatDays { get; set; } = [];
+  public string? SoundFile { get; set; }
+  public string? SoundName { get; set; }
 
+  [JsonIgnore]
   public string Summary => RepeatDays.Count == 0
     ? LocalizationManager.Instance["OneTime"]
     : string.Join(" · ", RepeatDays.OrderBy(day => ((int)day + 6) % 7).Select(ShortDayName));
@@ -18,6 +23,21 @@ public sealed class Alarm : INotifyPropertyChanged
 
   public void RefreshLocalizedText() =>
     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Summary)));
+
+  public string? ResolveSoundPath()
+  {
+    if (string.IsNullOrWhiteSpace(SoundFile))
+      return null;
+    if (Path.GetFileName(SoundFile) != SoundFile ||
+        SoundFile.Contains('/') ||
+        SoundFile.Contains('\\'))
+      throw new InvalidDataException(LocalizationManager.Instance["InvalidSoundPath"]);
+
+    return Path.Combine(GetSoundDirectory(), SoundFile);
+  }
+
+  public static string GetSoundDirectory() =>
+    Path.Combine(FileSystem.AppDataDirectory, "alarm-audio");
 
   public DateTimeOffset GetNextOccurrence(DateTimeOffset now)
   {

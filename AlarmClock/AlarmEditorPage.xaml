@@ -39,6 +39,28 @@
                        FontSize="12"
                        TextColor="#76819C" />
             </VerticalStackLayout>
+            <VerticalStackLayout Spacing="9">
+                <Label Text="{localization:LocalizedText AlarmToneTitle}"
+                       FontSize="14"
+                       TextColor="#9AA6C4" />
+                <Label x:Name="SoundSelectionLabel"
+                       Text="{localization:LocalizedText DefaultAlarmSound}"
+                       FontSize="13"
+                       TextColor="#F4F6FC"
+                       LineBreakMode="TailTruncation" />
+                <Button Text="{localization:LocalizedText ChooseMusic}"
+                        Clicked="OnChooseSoundClicked"
+                        BackgroundColor="#202A42"
+                        TextColor="#F4F6FC"
+                        CornerRadius="16"
+                        Padding="16,12" />
+                <Button Text="{localization:LocalizedText UseDefaultSound}"
+                        Clicked="OnUseDefaultSoundClicked"
+                        BackgroundColor="Transparent"
+                        TextColor="#E0B96B"
+                        CornerRadius="16"
+                        Padding="16,10" />
+            </VerticalStackLayout>
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,10,0,0">
                 <Button Text="{localization:LocalizedText Cancel}"
                         Clicked="OnCancelClicked"

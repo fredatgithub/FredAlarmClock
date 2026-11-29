@@ -189,13 +189,22 @@ public partial class MainPage : ContentPage
 #if WINDOWS
     if (WindowsAlarmLaunch.TryGetAlarmId(out var alarmId))
     {
-      WindowsAlarmSound.Start();
-      await DisplayAlert(
-        LocalizationManager.Instance["RingingTitle"],
-        LocalizationManager.Instance["RingingMessage"],
-        LocalizationManager.Instance["Stop"]);
-      WindowsAlarmSound.Stop();
       var alarm = _alarms.FirstOrDefault(item => item.Id == alarmId);
+      var soundStarted = await WindowsAlarmSound.StartAsync(alarm?.ResolveSoundPath());
+      try
+      {
+        await DisplayAlert(
+          LocalizationManager.Instance["RingingTitle"],
+          soundStarted
+            ? LocalizationManager.Instance["RingingMessage"]
+            : LocalizationManager.Instance["CustomSoundFallback"],
+          LocalizationManager.Instance["Stop"]);
+      }
+      finally
+      {
+        WindowsAlarmSound.Stop();
+      }
+
       if (alarm is not null && alarm.RepeatDays.Count == 0)
       {
         alarm.IsEnabled = false;

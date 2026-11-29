@@ -36,6 +36,7 @@ public sealed class AlarmReceiver : BroadcastReceiver
 
       var serviceIntent = new Intent(context, typeof(AlarmRingService));
       serviceIntent.PutExtra(AlarmRingService.LabelExtra, alarm.Label);
+      serviceIntent.PutExtra(AlarmRingService.SoundFileExtra, alarm.SoundFile);
       if (OperatingSystem.IsAndroidVersionAtLeast(26))
         context.StartForegroundService(serviceIntent);
       else
